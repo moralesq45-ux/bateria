@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi batería de hoy</title>
+<meta name="claude:search" content="Una batería interactiva que sube o baja según las emociones que la persona marca. Se pueden seleccionar varias emociones y la batería muestra un porcentaje, un color y un mensaje. Es una ficha de bienestar con botones redondeados sobre fondo azul claro, parecida a un medidor de energía.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light;--n:#14284B;--b:#1F5FBF;--g:#EEF4FB}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--g);color:var(--n);font-family:Nunito,system-ui,sans-serif;font-weight:600}
+  .wrap{max-width:860px;margin:0 auto;padding:20px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center}
+  .left{flex:1 1 320px;min-width:0}
+  h1{font-family:Fredoka,system-ui,sans-serif;font-size:26px;margin:0 0 4px}
+  .hint{margin:0 0 14px;font-size:16px;color:#40536F}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{font:inherit;font-weight:800;font-size:17px;min-height:46px;padding:8px 16px;border-radius:24px;border:2px solid var(--b);background:#fff;color:var(--n);cursor:pointer;display:flex;align-items:center;gap:6px}
+  .chip[aria-pressed="true"]{background:var(--b);color:#fff}
+  .chip .s{font-size:14px;opacity:.85}
+  .chip:focus-visible,button:focus-visible{outline:3px solid #F6B73C;outline-offset:2px}
+  .other{display:none;margin-top:12px;gap:8px;flex-wrap:wrap;align-items:center}
+  .other.on{display:flex}
+  .other label{font-size:16px}
+  .other input{font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid #8FA6C4;flex:1 1 160px;min-width:0}
+  .other{flex-direction:column;align-items:stretch}
+  .other input{flex:none}
+  .guess{margin:0;font-size:16px;min-height:22px}
+  .pick{display:none;gap:10px;flex-wrap:wrap}
+  .pick.on{display:flex}
+  .opt{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--n);background:#fff;color:var(--n);cursor:pointer}
+  .opt[aria-pressed="true"]{background:var(--n);color:#fff}
+  .reset{margin-top:14px;font:inherit;font-size:15px;font-weight:800;background:none;border:none;color:var(--b);text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+  .right{flex:0 0 200px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .cap{width:70px;height:16px;border-radius:8px 8px 0 0;background:var(--n)}
+  .bat{width:150px;height:240px;border:8px solid var(--n);border-radius:28px;background:#fff;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;margin-top:-1px}
+  .fill{border-radius:16px;transition:height .5s ease,background-color .5s ease;height:50%}
+  .pct{font-family:Fredoka,system-ui,sans-serif;font-size:40px;line-height:1}
+  .msg{text-align:center;font-size:17px;font-weight:800;min-height:48px;max-width:220px}
+  .note{flex:1 1 100%;margin:0;font-size:14px;color:#40536F;text-align:center}
+  @media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="left" aria-labelledby="t">
+    <h1 id="t">¿Cómo me siento hoy?</h1>
+    <p class="hint">Puedes marcar varias emociones. Mira cómo cambia tu batería.</p>
+    <div class="chips" id="chips"></div>
+    <div class="other" id="other">
+      <label for="otro">¿Qué emoción sientes?</label>
+      <input id="otro" type="text" placeholder="Por ejemplo: estresado, ilusionado" autocomplete="off">
+      <p class="guess" id="guess" aria-live="polite"></p>
+      <div class="pick" id="pick" role="group" aria-label="Esta emoción">
+        <button class="opt" type="button" id="up" aria-pressed="false">Me da energía</button>
+        <button class="opt" type="button" id="down" aria-pressed="false">Me quita energía</button>
+      </div>
+    </div>
+    <button class="reset" type="button" id="reset">Empezar de nuevo</button>
+  </section>
+  <section class="right" aria-label="Mi batería">
+    <div class="cap" aria-hidden="true"></div>
+    <div class="bat" role="meter" aria-label="Nivel de batería" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" id="bat"><div class="fill" id="fill"></div></div>
+    <div class="pct" id="pct" aria-hidden="true">50 %</div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+  <p class="note">Es una referencia, no una medición. Si sientes que tu batería está más alta o más baja, cuéntamelo.</p>
+</main>
+<script>
+  var EMO=[["Motivado",20],["Curioso",15],["Tranquilo",10],["Cansado",-25],["Con miedo",-15],["Otro",0]];
+  var BASE=50, sel={}, otro=0;
+  var chips=document.getElementById('chips');
+  EMO.forEach(function(e){
+    var b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('aria-pressed','false');
+    b.textContent=e[0];
+    b.onclick=function(){
+      var on=!sel[e[0]]; sel[e[0]]=on; b.setAttribute('aria-pressed',on);
+      if(e[0]==='Otro'){document.getElementById('other').classList.toggle('on',on); if(on) inp.focus(); else {otro=0;auto=0;user=0;inp.value='';showGuess();}}
+      draw();
+    };
+    chips.appendChild(b);
+  });
+  var POS=['feliz','alegr','content','animad','entusias','emocionad','ilusion','orgullos','agradecid','tranquil','relajad','calmad','seren','en paz','segur','confiad','esperanz','optimis','inspirad','satisfech','enfocad','concentrad','capaz','bien','genial','motivad','curios','descansad','energ','fuerte','valiente','amad','acompanad','agusto','a gusto'];
+  var NEG=['triste','estres','ansios','ansiedad','preocupad','agotad','cansad','frustrad','enojad','brav','rabia','ira','aburrid','desmotivad','sol','abrumad','angusti','nervios','insegur','confundid','perdid','desanimad','decepcionad','culpa','miedo','asustad','mal','hart','presionad','saturad','sin ganas','deprimid','irritad','desesper','agobiad','fatiga','sueno','estancad','tens','incomod','apenad','avergonzad','desconcentrad'];
+  var NOT=['no','nada','ni','sin','poco','nunca'];
+  var auto=0, user=0;
+  function norm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ñ]/g,' ').replace(/\s+/g,' ').trim();}
+  function hit(w,list){return list.some(function(k){return k.indexOf(' ')<0&&(k==='sol'?/^sol[oa]s?$/.test(w):w.indexOf(k)===0);});}
+  function classify(t){
+    var x=norm(t); if(!x) return 0;
+    if(/sin ganas/.test(x)) return -1;
+    var ws=x.split(' '), p=0, n=0;
+    if(/en paz|a gusto/.test(x)) p++;
+    ws.forEach(function(w,i){
+      var v=hit(w,POS)?1:hit(w,NEG)?-1:0; if(!v) return;
+      var neg=NOT.indexOf(ws[i-1])>=0||NOT.indexOf(ws[i-2])>=0; if(neg) v=-v;
+      if(v>0)p++; else n++;
+    });
+    return p&&n?2:p?1:n?-1:0;
+  }
+  var inp=document.getElementById('otro'), up=document.getElementById('up'), down=document.getElementById('down');
+  function setUser(v){user=v; up.setAttribute('aria-pressed',v===1); down.setAttribute('aria-pressed',v===-1); otro=v*15; showGuess(); draw();}
+  function showGuess(){
+    var g=document.getElementById('guess'), pk=document.getElementById('pick'), has=norm(inp.value)!=='';
+    pk.classList.toggle('on',has);
+    if(!has){g.textContent='';return;}
+    if(user) g.textContent=user>0?'Listo: esta emoción te da energía.':'Listo: esta emoción te quita energía.';
+    else if(auto===1) g.textContent='Parece una emoción que te da energía. ¿Es así?';
+    else if(auto===-1) g.textContent='Parece una emoción que te quita energía. ¿Es así?';
+    else if(auto===2) g.textContent='Parece que tiene un poco de las dos. ¿Qué pesa más hoy?';
+    else g.textContent='No la reconocí. ¿Te da o te quita energía?';
+  }
+  inp.addEventListener('input',function(){
+    auto=classify(inp.value); user=0; up.setAttribute('aria-pressed','false'); down.setAttribute('aria-pressed','false');
+    otro=(auto===1||auto===-1)?auto*15:0; showGuess(); draw();
+  });
+  up.onclick=function(){setUser(1);}; down.onclick=function(){setUser(-1);};
+  document.getElementById('reset').onclick=function(){
+    sel={};otro=0;document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed','false');});
+    document.getElementById('other').classList.remove('on');inp.value='';auto=0;user=0;up.setAttribute('aria-pressed','false');down.setAttribute('aria-pressed','false');showGuess();draw();
+  };
+  function draw(){
+    var v=BASE, any=false;
+    EMO.forEach(function(e){if(sel[e[0]]){v+=e[1];any=true;}}); v+=otro; if(otro) any=true;
+    v=Math.max(5,Math.min(100,v));
+    var c=v>=70?'#2E9E8F':v>=40?'#F6B73C':'#B5402F';
+    var m=!any?'Toca una emoción para empezar.':v>=70?'¡Buen día para avanzar!':v>=40?'Voy paso a paso. Una meta pequeña basta.':'Hoy vale la versión corta: 10 minutos, una idea y una duda.';
+    document.getElementById('fill').style.height=v+'%';
+    document.getElementById('fill').style.backgroundColor=c;
+    document.getElementById('pct').textContent=v+' %';
+    var bat=document.getElementById('bat'); bat.setAttribute('aria-valuenow',v); bat.setAttribute('aria-valuetext',v+' por ciento');
+    document.getElementById('msg').textContent=m;
+  }
+  draw();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
