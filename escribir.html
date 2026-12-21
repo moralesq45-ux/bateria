@@ -124,7 +124,7 @@
     f.forEach((t,i)=>item(L[i],t.value.trim()));
     if(M_.length) item('¿Cómo voy con mi meta?',mood);
     d.setDrawColor(200,212,230); d.setLineWidth(.3); d.line(M,285,W-M,285);
-    d.setTextColor(64,83,111); d.setFontSize(9); d.text('Plan de acompañamiento socioemocional · Respuestas personales, solo para mi docente.',M,290);
+    d.setTextColor(64,83,111); d.setFontSize(9); d.text('Plan de acompañamiento socioemocional · Respuestas personales.',M,290);
     return d};
   const fname=()=>document.title+' '+new Date().toLocaleDateString('es-CO').replace(/\//g,'-')+'.pdf';
   const sharePDF=async()=>{upd();
