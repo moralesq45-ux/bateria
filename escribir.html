@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo que siento hoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light;--n:#14284B;--b:#1F5FBF;--t:#0B6E69;--y:#F6B73C;--g:#EEF4FB;--m:#40536F;--c:#1F5FBF;--ct:#fff}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--g);color:var(--n);font:600 16px/1.45 Nunito,system-ui,sans-serif}
+  .top{position:relative;overflow:hidden;background:var(--c);color:var(--ct);padding:18px 22px 22px;border-radius:0 0 28px 28px}
+  .top .sky{position:absolute;inset:0;pointer-events:none}
+  .top .in{position:relative;max-width:900px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-right:56px}
+  .badge{flex:none;width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+  .eyebrow{font-weight:800;font-size:15px;opacity:.92}
+  h1{font-family:Fredoka,system-ui,sans-serif;font-weight:700;font-size:clamp(26px,4vw,34px);line-height:1.05;margin:2px 0 0}
+  main{max-width:900px;margin:0 auto;padding:18px 16px 22px}
+  .card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 6px 0 rgba(20,40,75,.07)}
+  .tw{font-size:15px;color:var(--m)}
+  :focus-visible{outline:3px solid var(--y);outline-offset:3px}
+  .twinkle{animation:tw 3s ease-in-out infinite}.twinkle:nth-child(2n){animation-delay:1.2s}
+  @keyframes tw{50%{opacity:.25}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .intro{margin:0 0 14px;color:var(--m);font-size:17px}
+  .pill{display:none;align-items:center;gap:12px;margin:0 0 14px;padding:10px 18px 10px 14px;border-radius:30px;background:#fff;font-weight:800;width:fit-content;max-width:100%;box-shadow:0 4px 0 rgba(20,40,75,.07)}
+  .pill.on{display:flex}
+  .mini{flex:none;width:46px;height:24px;border:3px solid var(--n);border-radius:7px;padding:2px;position:relative}
+  .mini::after{content:"";position:absolute;right:-7px;top:6px;width:4px;height:7px;border-radius:0 2px 2px 0;background:var(--n)}
+  .mini b{display:block;height:100%;border-radius:3px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+  .q{display:flex;flex-direction:column;gap:10px}
+  .qh{display:flex;gap:12px;align-items:center}
+  .qi{flex:none;width:48px;height:48px;border-radius:16px;background:#DCE8FA;display:grid;place-items:center}
+  .ql{font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:21px;line-height:1.1;display:block}
+  .qh .tw{display:block;margin-top:2px}
+  textarea{font:inherit;font-size:16px;line-height:30px;width:100%;min-height:98px;resize:vertical;padding:3px 14px;border-radius:16px;border:2px solid #DCE8FA;background:#fff repeating-linear-gradient(transparent 0 29px,#DDE6F3 29px 30px);background-position:0 3px;color:var(--n)}
+  textarea:focus{border-color:#1F5FBF;outline:none;box-shadow:0 0 0 4px #DCE8FA}
+  .moods{display:flex;flex-wrap:wrap;gap:10px}
+  .mood{font:inherit;font-weight:800;font-size:16px;min-height:54px;flex:1 1 150px;padding:8px 14px;border-radius:18px;border:2px solid #DCE8FA;background:#fff;color:var(--n);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s}
+  .mood[aria-pressed="true"]{background:#1F5FBF;border-color:#1F5FBF;color:#fff;transform:translateY(-2px);box-shadow:0 4px 0 #1F5FBF}
+  .send{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--n);color:#fff;border-radius:24px;padding:16px 18px}
+  .send p{margin:0;font-size:15px;flex:1 1 260px;opacity:.92}
+  .acts{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{font:inherit;font-weight:800;font-size:16px;min-height:48px;padding:10px 18px;border-radius:24px;border:2px solid var(--y);background:var(--y);color:var(--n);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .btn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+  .st{flex:1 1 100%;font-size:15px;font-weight:800;color:var(--y)}
+  .st:empty{display:none}
+</style>
+</head>
+<body>
+<header class="top"><svg class="sky" aria-hidden="true" width="100%" height="100%"><circle class="twinkle" cx="58%" cy="18" r="2" fill="#fff"/><circle class="twinkle" cx="66%" cy="48" r="1.6" fill="#fff"/><circle class="twinkle" cx="74%" cy="22" r="2.4" fill="#fff"/><circle class="twinkle" cx="82%" cy="62" r="1.6" fill="#fff"/><circle class="twinkle" cx="88%" cy="34" r="2" fill="#fff"/><circle class="twinkle" cx="70%" cy="80" r="1.4" fill="#fff"/><circle class="twinkle" cx="52%" cy="70" r="1.2" fill="#fff"/></svg><svg aria-hidden="true" style="position:absolute;right:22px;top:16px" width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="17" fill="#F6B73C"/><circle cx="31" cy="17" r="15" fill="#1F5FBF"/></svg>
+  <div class="in"><div class="badge"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></div><div><div class="eyebrow">Momento 1 · Reconocer cómo llegamos</div><h1>Lo que siento hoy</h1></div></div>
+</header>
+<main>
+  <p class="intro">No hay respuestas buenas ni malas. Escribe con tus palabras, aunque sea poquito.</p>
+  <p class="pill" id="bat" aria-live="polite"><span class="mini" aria-hidden="true"><b id="bb"></b></span><span id="bt"></span></p>
+  <div class="grid">
+    <div class="card q">
+      <div class="qh"><div class="qi"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5FBF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 11v2M6 10v4"/></svg></div><div><label class="ql" for="q0">Lo que me descarga</label><span class="tw" id="h0">¿Qué te quita energía esta semana?</span></div></div>
+      <textarea id="q0" rows="3" aria-describedby="h0" placeholder="Escribe aquí…"></textarea>
+    </div>
+    <div class="card q">
+      <div class="qh"><div class="qi"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5FBF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></svg></div><div><label class="ql" for="q1">Lo que me recarga</label><span class="tw" id="h1">¿Qué o quién te ayuda a seguir?</span></div></div>
+      <textarea id="q1" rows="3" aria-describedby="h1" placeholder="Escribe aquí…"></textarea>
+    </div>
+    <div class="card q">
+      <div class="qh"><div class="qi"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5FBF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div><div><label class="ql" for="q2">Algo que ya logré</label><span class="tw" id="h2">Puede ser pequeño. También cuenta.</span></div></div>
+      <textarea id="q2" rows="3" aria-describedby="h2" placeholder="Escribe aquí…"></textarea>
+    </div>
+    <div class="card q">
+      <div class="qh"><div class="qi"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F5FBF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l4-4 4 3 4-3 4 4-7 7a1.5 1.5 0 0 1-2 0z"/><path d="M12 11l-3 3"/></svg></div><div><label class="ql" for="q3">Necesito apoyo en</label><span class="tw" id="h3">¿Qué sería más fácil con ayuda?</span></div></div>
+      <textarea id="q3" rows="3" aria-describedby="h3" placeholder="Escribe aquí…"></textarea>
+    </div>
+  </div>
+  <div class="send">
+    <p>Cuando termines, compártelo conmigo por donde prefieras. Tus respuestas se quedan en este dispositivo hasta que decidas enviarlas, y solo yo las leeré.</p>
+    <div class="acts">
+      <button class="btn" type="button" id="wa"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14284B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Compartir mis respuestas</button>
+      <button class="btn alt" type="button" id="copy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar</button>
+    </div>
+    <span class="st" id="st" aria-live="polite"></span>
+  </div>
+</main>
+<script>
+{
+  const L=[...document.querySelectorAll('label.ql')].map(x=>x.textContent.trim()),K='escribir.html',st=document.getElementById('st');
+  let b=null;try{b=JSON.parse(localStorage.getItem('bateria-hoy'))}catch(e){}
+  if(b&&b.any){const c=b.pct>=70?'#1F5FBF':b.pct>=40?'#F6B73C':'#D9583B',x=document.getElementById('bb');x.style.width=b.pct+'%';x.style.background=c;
+    document.getElementById('bt').textContent='Tu batería de hoy: '+b.pct+' %'+(b.emo&&b.emo.length?' · '+b.emo.join(', '):'');document.getElementById('bat').classList.add('on')}
+  const f=L.map((_,i)=>document.getElementById('q'+i)),M=[...document.querySelectorAll('.mood')];let mood='';
+  let s={};try{s=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+  f.forEach((t,i)=>{if(s.a&&s.a[i])t.value=s.a[i]});
+  const pickM=v=>{mood=v;M.forEach(m=>m.setAttribute('aria-pressed',m.dataset.v===v))};if(s.m)pickM(s.m);
+  const text=()=>{let m="Lo que siento hoy"+'\n';
+    if(b&&b.any)m+='Mi batería: '+b.pct+' %'+(b.emo&&b.emo.length?' ('+b.emo.join(', ')+')':'')+'\n';
+    f.forEach((t,i)=>{m+='\n'+L[i]+'\n'+(t.value.trim()||'—')+'\n'});
+    if(M.length)m+='\n¿Cómo voy con mi meta?\n'+(mood||'—')+'\n';return m};
+  const upd=()=>{try{localStorage.setItem(K,JSON.stringify({a:f.map(t=>t.value),m:mood}))}catch(e){}};
+  f.forEach(t=>t.addEventListener('input',upd));M.forEach(m=>m.addEventListener('click',()=>{pickM(m.dataset.v);upd()}));upd();
+  const copy=async()=>{try{await navigator.clipboard.writeText(text());st.textContent='¡Copiado! Pégalo en nuestro chat o correo.'}catch(e){st.textContent='No se pudo copiar. Toma una captura de pantalla y envíamela.'}};
+  document.getElementById('wa').addEventListener('click',async()=>{upd();
+    if(navigator.share){try{await navigator.share({title:document.title,text:text()});st.textContent='¡Listo! Gracias por compartirlo.';return}catch(e){if(e.name==='AbortError')return}}
+    copy()});
+  document.getElementById('copy').addEventListener('click',copy);
+}
+</script>
+</body>
+</html>
